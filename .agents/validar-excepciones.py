@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import sys
 
@@ -45,15 +46,33 @@ def responder(decision, motivo=""):
 
 
 def main():
+    crudo = sys.stdin.read()
+
+    # Registro de depuracion (borrar hook-debug.log antes del commit)
     try:
-        datos = json.load(sys.stdin)
+        ruta_log = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "hook-debug.log"
+        )
+        with open(ruta_log, "a", encoding="utf-8") as f:
+            f.write(crudo + "\n---\n")
+    except Exception:
+        pass
+
+    try:
+        datos = json.loads(crudo)
     except Exception:
         responder("allow", "Entrada no valida, no se revisa")
 
     entrada = datos.get("tool_input", {}) or {}
-    ruta = str(entrada.get("file_path") or entrada.get("path") or "")
 
-    if not ruta.endswith(".java"):
+    ruta = ""
+    for clave in ("file_path", "filePath", "path", "uri", "file"):
+        if entrada.get(clave):
+            ruta = str(entrada[clave])
+            break
+
+    # Solo se omite si conocemos la ruta y NO es un .java
+    if ruta and not ruta.endswith(".java"):
         responder("allow", "No es un archivo .java")
 
     codigo = "\n".join(textos(entrada))
