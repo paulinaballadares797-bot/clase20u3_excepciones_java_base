@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -u .agents/validar-excepciones.py"
+          }
+        ]
+      }
+    ]
+  }
+}
